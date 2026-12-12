@@ -12,10 +12,9 @@ type MemoryOrderRepo struct {
 	orders map[string]order.Order
 }
 
-func NewMemoryOrderRepo(mu *sync.Mutex, orders map[string]order.Order) *MemoryOrderRepo {
+func NewMemoryOrderRepo() *MemoryOrderRepo {
 	return &MemoryOrderRepo{
-		mu:     mu,
-		orders: orders,
+		orders: make(map[string]order.Order),
 	}
 }
 
