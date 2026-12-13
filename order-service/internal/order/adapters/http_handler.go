@@ -30,10 +30,14 @@ func (h *HTTPHandler) HandleCreateOrder(w http.ResponseWriter, r *http.Request) 
 	if err != nil {
 		return
 	}
-	w.WriteHeader(http.StatusOK)
-	w.Header().Set("Content-Type", "application/json")
-	if err = json.NewEncoder(w).Encode(order); err != nil {
+
+	data, err := json.Marshal(order)
+	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
+
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+	w.Write(data)
 }

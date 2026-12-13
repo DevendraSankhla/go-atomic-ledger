@@ -1,6 +1,9 @@
 package order
 
-import "context"
+import (
+	"context"
+	"errors"
+)
 
 type OrderService struct {
 	repo OrderRepository
@@ -16,4 +19,12 @@ func (o *OrderService) CreateOrder(ctx context.Context, id string, amount int) (
 
 func (o *OrderService) CheckOrderStatus(ctx context.Context, id string) (string, error) {
 	return "", nil
+}
+
+func (o *OrderService) HealthName() string {
+	return "order_service"
+}
+
+func (o *OrderService) CheckHealth(ctx context.Context) error {
+	return errors.New("someIssue")
 }
