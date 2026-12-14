@@ -2,7 +2,6 @@ package order
 
 import (
 	"context"
-	"errors"
 )
 
 type OrderService struct {
@@ -26,5 +25,6 @@ func (o *OrderService) HealthName() string {
 }
 
 func (o *OrderService) CheckHealth(ctx context.Context) error {
-	return errors.New("someIssue")
+	//return errors.New("someIssue")
+	return nil
 }

@@ -5,6 +5,10 @@ import (
 	"errors"
 	"log"
 	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
 
 	"github.com/DevendraSankhla/go-atomic-ledger/order-service/internal/order"
 	"github.com/DevendraSankhla/go-atomic-ledger/order-service/internal/order/adapters"
@@ -29,7 +33,7 @@ func main() {
 
 	healthHandler := health.NewHealthHandler(orderService)
 	internalMux := http.NewServeMux()
-	internalMux.HandleFunc("GET /livz", healthHandler.Livez)
+	internalMux.HandleFunc("GET /livez", healthHandler.Livez)
 	internalMux.HandleFunc("GET /readyz", healthHandler.Readyz)
 
 	internalServer := &http.Server{
@@ -53,8 +57,35 @@ func main() {
 		}
 	}()
 
+	shutdown := make(chan os.Signal, 1)
+	signal.Notify(shutdown, syscall.SIGINT, syscall.SIGTERM)
+
 	select {
 	case err := <-errCh:
 		log.Fatal("server failed unexpectedly", "error", err)
+		os.Exit(1)
+	case sig := <-shutdown:
+		log.Println("shutdown signal recieved", sig.String())
+		healthHandler.MarkDraining()
+
+		log.Println("waiting for endpoint propogation")
+		time.Sleep(2 * time.Second)
+
+		ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+		defer cancel()
+
+		if err := publicServer.Shutdown(ctx); err != nil {
+			log.Fatal("graceful shutdown failed.", orderService.HealthName())
+			publicServer.Close()
+			os.Exit(1)
+		}
+
+		if err := internalServer.Shutdown(ctx); err != nil {
+			log.Fatal("graceful shutdown failed.")
+			internalServer.Close()
+			os.Exit(1)
+		}
+
+		log.Println("server gracefully closed.")
 	}
 }
