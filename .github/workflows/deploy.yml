@@ -1,7 +1,8 @@
 name: Build, Push to GHCR and Deploy to Render
 on:
   push:
-    - main
+    branches:
+      - main
 
 jobs:
   build-and-deploy:
