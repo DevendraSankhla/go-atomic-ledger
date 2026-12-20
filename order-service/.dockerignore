@@ -1,0 +1,20 @@
+# Build context for deploy/docker/dockerfile (context root = order-service)
+.git
+.gitignore
+.dockerignore
+
+# Not needed to compile the binary
+deploy/helm
+deploy/kubernetes
+**/*.md
+
+# Local tooling / artifacts
+.idea
+.vscode
+.env
+*.exe
+*.test
+*.out
+bin/
+tmp/
+coverage.*
